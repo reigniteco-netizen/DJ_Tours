@@ -1,0 +1,77 @@
+{
+  "source": "DG Tours 'Tour Costs' sheet, received 2026-12-20",
+  "currency": "USD",
+  "contactOnSheet": {
+    "phones": ["+1 (767) 317-7238", "+1 (767) 295-7238"],
+    "email": "devongreenaway123@gmail.com"
+  },
+  "tours": [
+    {
+      "option": 1,
+      "stops": ["Emerald Pool", "Spanny Falls", "Jacko Falls", "River Tubing"],
+      "pricing": { "groupPrices": [{ "minGuests": 1, "maxGuests": 3, "total": 320 }], "additionalPerson": 60 },
+      "toConfirm": []
+    },
+    {
+      "option": 2,
+      "stops": ["Milton Falls", "Indian River"],
+      "pricing": { "groupPrices": [{ "minGuests": 2, "maxGuests": 2, "total": 250 }], "additionalPerson": null },
+      "toConfirm": ["Price for 1 guest", "Price for 3 or more guests"]
+    },
+    {
+      "option": 3,
+      "stops": ["Red Rocks", "Chocolate Factory", "Chaudiere Pool", "Batibou Beach"],
+      "pricing": { "groupPrices": [{ "minGuests": 3, "maxGuests": 3, "total": 320 }], "additionalPerson": 60 },
+      "toConfirm": ["Sheet says '3 Persons': does $320 also cover 1-2 guests, as in option 1?"]
+    },
+    {
+      "option": 4,
+      "stops": ["Titou Gorge", "Trafalgar Falls", "Hot Springs", "Champagne Reef"],
+      "pricing": { "groupPrices": [{ "minGuests": 3, "maxGuests": 3, "total": 320 }], "additionalPerson": 60 },
+      "toConfirm": ["Sheet says '3 Persons': does $320 also cover 1-2 guests, as in option 1?"]
+    },
+    {
+      "option": 5,
+      "stops": ["Cabrits Hike"],
+      "pricing": {
+        "groupPrices": [
+          { "minGuests": 1, "maxGuests": 1, "total": 45 },
+          { "minGuests": 2, "maxGuests": 2, "total": 90 }
+        ],
+        "additionalPerson": null
+      },
+      "toConfirm": ["Is it $45 each for 3 or more guests?"]
+    },
+    {
+      "option": 6,
+      "stops": ["Champagne Reef", "Middleham Falls", "Scotts Head"],
+      "pricing": { "groupPrices": [{ "minGuests": 3, "maxGuests": 3, "total": 320 }], "additionalPerson": 60 },
+      "toConfirm": ["Sheet says '3 Persons': does $320 also cover 1-2 guests, as in option 1?"]
+    },
+    {
+      "option": 7,
+      "stops": ["Boiling Lake"],
+      "pricing": {
+        "groupPrices": [
+          { "minGuests": 1, "maxGuests": 1, "total": 345 },
+          { "minGuests": 2, "maxGuests": 2, "total": 430 }
+        ],
+        "additionalPerson": 75
+      },
+      "toConfirm": []
+    },
+    {
+      "option": 8,
+      "stops": ["Indian River"],
+      "pricing": { "groupPrices": [{ "minGuests": 2, "maxGuests": 2, "total": 185 }], "additionalPerson": null },
+      "sitePassIncluded": true,
+      "toConfirm": ["Price for 1 guest", "Price for 3 or more guests"]
+    }
+  ],
+  "toConfirmGeneral": [
+    "Are site passes extra on options 1-7? Only option 8 says 'Site Pass Included'",
+    "Current website says $200 per person; does this sheet replace it?",
+    "Which email should bookings go to: devongreenaway123@gmail.com (sheet) or dgtours767@gmail.com (website)?",
+    "Maximum group size per tour"
+  ]
+}

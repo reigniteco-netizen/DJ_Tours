@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>DG Tours admin</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* Same look as the website: deep green panel, mint page, white rounded cards, pill buttons */
+:root{--ink:#16302a;--mute:#52645b;--deep:#184a2c;--forest:#2e7a45;--lime:#a3e88f;--mist:#dcf3d1;--mint:#eef9e7;--line:#d3e6cb;--black:#13241b;--field:#b4c9ae;--pale:var(--mist);--font:"Urbanist","Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mint);color:var(--ink);font:400 16px/1.55 var(--font);padding-bottom:110px}
+h1,h2,h3,p{margin:0}
+h2{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.02em}
+h3{font-size:19px;line-height:1.3;font-weight:600}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+header :focus-visible,#save :focus-visible{outline-color:var(--lime)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+
+/* Header: the green panel, with pill tabs */
+header{margin:16px;border-radius:24px;background:radial-gradient(120% 140% at 50% 0%,#2f7a45,var(--deep) 65%);color:#fff}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:88px}
+header img{display:block;width:112px;height:auto;filter:brightness(0) invert(1)}
+header h1{font-size:17px;font-weight:600;border-left:1px solid #ffffff40;padding-left:20px}
+[role=tablist]{display:flex;gap:4px;margin-left:auto;padding:5px;border-radius:999px;background:#00000026}
+[role=tab]{min-height:42px;background:none;border:0;border-radius:999px;color:#fff;padding:0 18px;font-weight:500}
+[role=tab]:hover{background:#ffffff1a;color:#fff}
+[role=tab][aria-selected=true]{background:#fff;color:var(--ink);font-weight:600}
+.count{display:inline-block;min-width:24px;margin-left:8px;padding:0 7px;border-radius:12px;background:var(--lime);color:var(--ink);font-size:14px;font-weight:700;line-height:24px;text-align:center}
+.view{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #ffffffa8;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.view:hover{background:#ffffff1a}
+
+/* Buttons and fields */
+button{min-height:46px;padding:6px 20px;border:1px solid var(--field);border-radius:999px;background:#fff;color:var(--ink);font:600 16px var(--font);cursor:pointer}
+button:hover{background:var(--mint);border-color:var(--forest)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--black);border-color:var(--black);color:#fff}
+.main:hover{background:var(--forest);border-color:var(--forest);color:#fff}
+.red{color:#a3190f}
+.red:hover:enabled{background:#fdecea;border-color:#a3190f}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 14px;border:1px solid var(--field);border-radius:12px;background:#fff;color:inherit;font:400 16px var(--font)}
+label{display:block;font-weight:600;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--forest);margin:0}
+.tick{display:flex;gap:10px;align-items:center;min-height:46px;align-self:end}
+.small{font-size:15px;font-weight:400;color:var(--mute)}
+
+/* Page */
+main{padding:28px 0 40px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opt,.bk,#settingsform{background:#fff;border-radius:22px;margin-bottom:14px}
+.opt[open]{box-shadow:0 0 0 2px var(--forest)}
+summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 18px;padding:12px 22px 12px 12px;cursor:pointer;align-items:center;border-radius:22px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover b{color:var(--forest)}
+summary b{font-size:18px;font-weight:600;align-self:end}
+summary .small{grid-column:2;align-self:start}
+.thumb{grid-row:span 2;width:92px;height:68px;border-radius:14px;object-fit:cover;background:var(--mist)}
+summary>.tags{grid-column:3;grid-row:1/span 2}
+.tag{display:inline-block;font-size:14px;font-weight:600;border-radius:999px;padding:3px 12px;margin-left:8px;background:var(--mist);color:var(--deep)}
+.tag.warn{background:#ffe2b8;color:#5c3200}
+.tag.off{background:#e6ebe7;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:10px 22px 26px}
+#settingsform{padding:30px}
+#settingsform h3:not(:first-child){border-top:1px solid var(--line);padding-top:24px;margin-top:8px}
+.wide{grid-column:1/-1}
+.half{grid-column:span 2}
+.note{grid-column:1/-1;background:#fff4e2;border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+.note p{flex:1 1 420px}
+.price{display:grid;grid-template-columns:130px 150px auto;gap:10px;align-items:end;margin-bottom:10px;justify-content:start}
+.photo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+.photo h3{margin-bottom:10px}
+.photo .row+p{margin:8px 0}
+.photoview{aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:var(--mist);display:grid;place-items:center;color:var(--mute)}
+.photoview img{width:100%;height:100%;object-fit:cover}
+dialog{width:min(940px,100% - 32px);max-height:calc(100dvh - 48px);border:0;border-radius:26px;padding:28px;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#0f2e1bb8}
+#photonote:not(:empty){margin-bottom:14px}
+#photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;align-items:start}
+.pickphoto{width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;aspect-ratio:3/2;display:block}
+.pickphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.pickphoto:hover{opacity:.85}
+.pickphoto[aria-pressed=true]{box-shadow:0 0 0 4px var(--forest)}
+#photogrid .red{width:100%;margin-top:6px}
+.preview{background:var(--mint);border-radius:14px;padding:13px 18px}
+.bk{padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 280px;gap:10px 28px}
+.bk h3{margin-bottom:4px}
+.bk a{color:var(--forest);text-underline-offset:3px;overflow-wrap:anywhere}
+.leg{border-left:3px solid var(--lime);padding-left:12px;margin:8px 0}
+.bk .row{justify-content:flex-end;align-self:start}
+.empty{background:#fff;border-radius:22px;padding:34px 24px;text-align:center;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+#save{position:fixed;left:16px;right:16px;bottom:16px;z-index:5;border-radius:999px;background:var(--black);color:#fff;padding:10px 10px 10px 28px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;justify-content:flex-end;box-shadow:0 16px 40px #0f2e1b59;max-width:1180px;margin-inline:auto}
+#save p{margin-right:auto}
+#save .bad{color:#ffc9a0}
+#save button{border-color:#ffffff59;background:none;color:#fff}
+#save button:hover{background:#ffffff1a}
+#save .main{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#save .main:hover{background:#b9f0a8}
+
+@media(max-width:860px){
+header{margin:10px}
+header .wrap{flex-wrap:wrap;gap:0 18px;padding:14px 0;justify-content:space-between}
+header h1{margin-right:auto;padding-left:16px}
+[role=tablist]{order:3;width:100%;margin:12px 0 0}
+[role=tab]{flex:1;padding:0 6px}
+.form{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:18px}
+.bk{grid-template-columns:minmax(0,1fr)}
+.bk .row{justify-content:flex-start}
+#save{border-radius:22px;left:10px;right:10px;bottom:10px;padding:12px 14px}
+}
+@media(max-width:560px){
+.photo{grid-template-columns:minmax(0,1fr)}
+#photogrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog{padding:18px}
+header img{width:96px}
+header h1{display:none}
+.view{padding:0 16px}
+[role=tab]{font-size:15px;padding:0 4px;white-space:nowrap}
+.count{margin-left:5px;min-width:22px;padding:0 6px;line-height:22px}
+.wrap{width:calc(100% - 32px)}
+main{padding:20px 0}
+h2{font-size:28px}
+summary{grid-template-columns:auto minmax(0,1fr);padding:10px}
+.thumb{width:68px;height:58px}
+summary>.tags{grid-column:2;grid-row:auto}
+.tags .tag{margin:4px 8px 0 0}
+.price{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.price button{padding-inline:12px}
+.bk{padding:20px}
+#settingsform{padding:20px}
+#save p{width:100%}
+#save button{flex:1;padding-inline:12px;white-space:nowrap}
+}
+</style></head><body>
+<header><div class="wrap"><img src="/images/logo.png" alt="DG Tours" width="328" height="155"><h1>Admin</h1><div role="tablist"><button role="tab" data-tab="bookings" aria-selected="true">Bookings<span class="count" id="newcount" hidden></span></button><button role="tab" data-tab="options" aria-selected="false">Tour options</button><button role="tab" data-tab="settings" aria-selected="false">Settings</button></div><a class="view" href="/" target="_blank">View website</a></div></header>
+<main class="wrap"><p id="load">Loading…</p>
+<section id="bookings" hidden><div class="bar"><h2>Bookings</h2><label class="row">Show <select id="filter" style="width:auto"><option value="upcoming">Upcoming</option><option value="requested">New requests</option><option value="past">Past</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></label></div><p id="mailnote" class="small" style="margin-bottom:14px">Email is not set up yet, so customers are not emailed. Contact them by phone or WhatsApp.</p><div id="bookinglist"></div></section>
+<section id="options" hidden><div class="bar"><h2>Tour options</h2><div class="row"><button id="addtour">Add a tour</button><button id="addtransfer">Add a ride</button></div></div><p style="margin-bottom:18px">Open an option to change anything about it. They appear on the website in this order.</p><div id="optionlist"></div></section>
+<section id="settings" hidden><h2 style="margin-bottom:18px">Settings</h2><div class="form" id="settingsform"></div></section></main>
+<dialog id="library" aria-labelledby="librarytitle"><div class="bar"><h2 id="librarytitle">Choose a photo</h2><form method="dialog"><button>Close</button></form></div><p id="photonote" role="status"></p><div id="photogrid"></div></dialog>
+<div id="save" hidden><p id="msg" role="status"></p><button id="undo">Discard changes</button><button class="main" id="savebtn">Save changes</button></div>
+<script src="/js/pricing.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k !== null && k !== false)); return n; };
+  const copy = (v) => JSON.parse(JSON.stringify(v));
+  let data, draft, dirty = false, open = new Set();
+
+  const say = (text, bad) => { $('msg').textContent = text; $('msg').className = bad ? 'bad' : ''; };
+  function touch() { dirty = true; $('save').hidden = false; $('undo').hidden = $('savebtn').hidden = false; say('You have unsaved changes.'); }
+  async function api(url, options = {}) {
+    let res;
+    try { res = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json' } }); } catch { throw new Error('No connection. Nothing was saved, please try again.'); }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
+    return body;
+  }
+
+  // ---------- Form fields ----------
+  const field = (label, value, set, { type = 'text', cls = '', area, hint, ...more } = {}) => {
+    const input = el(area ? 'textarea' : 'input', { ...(area ? { rows: area } : { type }), value: value ?? '', ...more, oninput: (e) => { set(type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value); touch(); } });
+    return el('label', { className: cls }, label, hint ? el('span', { className: 'small', textContent: ' ' + hint }) : '', input);
+  };
+  const lines = (label, obj, key, opts = {}) => field(label, obj[key].join('\n'), (v) => { obj[key] = v.split('\n').map((s) => s.trim()).filter(Boolean); opts.after?.(); }, { area: 4, hint: 'one per line', cls: 'half', ...opts, after: undefined });
+  const tick = (label, value, set, cls = 'half') => el('label', { className: 'tick ' + cls }, el('input', { type: 'checkbox', checked: value, onchange: (e) => { set(e.target.checked); touch(); } }), label);
+
+  // ---------- Photos ----------
+  // Shrinks a photo so it loads fast on phones. This also drops hidden data such as where it was taken.
+  async function shrink(file) {
+    let image;
+    try { image = await createImageBitmap(file); } catch { throw new Error('This file could not be opened as a photo. Please use a JPG or PNG.'); }
+    for (let size = 1800, quality = 0.85; size > 500; size *= 0.85, quality = 0.78) {
+      const scale = Math.min(1, size / Math.max(image.width, image.height));
+      const canvas = el('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+      const pen = canvas.getContext('2d');
+      pen.fillStyle = '#fff';
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', quality));
+      if (blob && blob.size < 650000) return blob;
+    }
+    throw new Error('This photo is too large. Please use a smaller one.');
+  }
+  async function upload(file) {
+    const body = await shrink(file);
+    let res;
+    try { res = await fetch('/api/admin/photos', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body }); } catch { throw new Error('No connection. The photo was not uploaded, please try again.'); }
+    const answer = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(answer.error || 'The photo was not uploaded. Please try again.');
+    return answer.url;
+  }
+
+  // Opens the photo library. Calls use(photo) with the one that is picked.
+  async function library(current, use) {
+    const box = $('library'), grid = $('photogrid'), note = $('photonote');
+    note.textContent = 'Loading photos…';
+    grid.replaceChildren();
+    box.showModal();
+    const show = async () => {
+      const { photos } = await api('/api/admin/photos');
+      note.textContent = '';
+      grid.replaceChildren(...photos.map((p, i) => el('div', {},
+        el('button', { type: 'button', className: 'pickphoto', ariaLabel: 'Use this photo: ' + (p.alt || 'uploaded photo ' + (i + 1)), ariaPressed: String(p.url === current), onclick: () => { box.close(); use(p); } }, el('img', { src: p.url, alt: '', loading: 'lazy' })),
+        p.uploaded ? el('button', { type: 'button', className: 'red', textContent: 'Delete', ariaLabel: 'Delete uploaded photo ' + (i + 1), onclick: async () => {
+          const user = draft.tours.find((t) => t.image === p.url);
+          if (user) { note.textContent = `This photo is used by "${user.name}". Give that option another photo first.`; return; }
+          if (!confirm('Delete this photo? This cannot be undone.')) return;
+          try { await api('/api/admin/photos/' + p.url.split('/').pop(), { method: 'DELETE' }); await show(); } catch (e) { note.textContent = e.message; }
+        } }) : '')));
+    };
+    try { await show(); } catch (e) { note.textContent = e.message; }
+  }
+
+  function photoField(t, refresh) {
+    const view = el('div', { className: 'photoview' }), status = el('p', { className: 'small', role: 'status' });
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    const about = field('Photo description', t.imageAlt, (v) => { t.imageAlt = v; }, { hint: 'read aloud to people who cannot see it', maxLength: 200 });
+    const remove = el('button', { type: 'button', className: 'red', textContent: 'Remove photo', onclick: () => change('', '') });
+    const draw = () => {
+      view.replaceChildren(t.image ? el('img', { src: t.image, alt: t.imageAlt || 'Current photo' }) : el('span', { textContent: 'No photo yet' }));
+      remove.hidden = !t.image;
+      about.hidden = !t.image;
+    };
+    const change = (url, alt) => { t.image = url; t.imageAlt = alt; about.querySelector('input').value = alt; draw(); refresh(); touch(); };
+    const send = el('button', { type: 'button', className: 'main', textContent: 'Upload a photo', onclick: () => file.click() });
+    file.onchange = async () => {
+      if (!file.files[0]) return;
+      send.disabled = true; status.className = 'small'; status.textContent = 'Uploading…';
+      try {
+        change(await upload(file.files[0]), '');
+        status.textContent = 'Uploaded. Describe the photo, then save your changes.';
+      } catch (e) { status.className = 'small red'; status.textContent = e.message; } finally { send.disabled = false; file.value = ''; }
+    };
+    draw();
+    return el('div', { className: 'photo wide' }, view, el('div', {}, el('h3', { textContent: 'Photo' }),
+      el('div', { className: 'row' }, send, el('button', { type: 'button', textContent: 'Choose from your photos', onclick: () => library(t.image, (p) => { status.textContent = ''; change(p.url, p.alt); }) }), remove, file), status, about));
+  }
+
+  // ---------- Tour options ----------
+  const uid = () => Math.random().toString(36).slice(2);
+  const usable = (t) => t.prices.length && t.prices.every((p) => Number.isFinite(p.guests) && p.guests > 0 && Number.isFinite(p.total)) && Number.isFinite(t.extraPerson);
+  const priceText = (t) => (usable(t) ? Pricing.lines(t).map((l) => `${l.label} ${l.extra ? '+' : ''}${Pricing.money(l.total)}`).join(', ') : 'Price not complete');
+
+  function option(t, i) {
+    const head = el('b'), sub = el('span', { className: 'small' }), tags = el('span', { className: 'tags' });
+    const thumb = el('img', { className: 'thumb', alt: '' });
+    const preview = el('p', { className: 'preview wide' });
+    const refresh = () => {
+      head.textContent = t.name || 'New option';
+      sub.textContent = priceText(t);
+      if (t.image) { if (thumb.getAttribute('src') !== t.image) thumb.src = t.image; } else thumb.removeAttribute('src');
+      tags.replaceChildren(...[t.type === 'transfer' && ['Transportation', ''], !t.active && ['Hidden', 'off'], t.toConfirm && ['Has placeholders', 'warn']].filter(Boolean).map(([x, c]) => el('span', { className: 'tag ' + c, textContent: x })));
+      const max = Math.min(Number(t.maxGuests) || 0, 12);
+      preview.textContent = usable(t) && max ? 'What customers pay: ' + Array.from({ length: max }, (_, n) => `${n + 1} ${n ? 'guests' : 'guest'} ${Pricing.money(Pricing.total(t, n + 1))}`).join(' · ') : 'Fill in the prices to see what customers pay.';
+    };
+    const set = (key) => (v) => { t[key] = v; refresh(); };
+    const move = (by) => { const a = draft.tours; [a[i], a[i + by]] = [a[i + by], a[i]]; touch(); options(); };
+    const rows = el('div', { className: 'wide' });
+    const prices = () => {
+      rows.replaceChildren(el('h3', { textContent: 'Prices in US dollars' }), el('p', { className: 'small', style: 'margin-bottom:10px', textContent: 'Each line is the total for the whole group, up to that many guests.' }),
+        ...t.prices.map((p, n) => el('div', { className: 'price' },
+          field('Up to (guests)', p.guests, (v) => { p.guests = v; refresh(); }, { type: 'number', min: 1 }), field('Group total $', p.total, (v) => { p.total = v; refresh(); }, { type: 'number', min: 0, step: 'any' }),
+          el('button', { type: 'button', className: 'red', textContent: 'Remove', disabled: t.prices.length < 2, onclick: () => { t.prices.splice(n, 1); touch(); prices(); refresh(); } }))),
+        el('button', { type: 'button', textContent: 'Add a price line', onclick: () => { const last = Math.max(0, ...t.prices.map((p) => Number(p.guests) || 0)); t.prices.push({ guests: last + 1, total: '' }); touch(); prices(); refresh(); } }));
+    };
+    prices();
+
+    const note = t.toConfirm ? el('div', { className: 'note' }, el('p', { textContent: t.toConfirm }), el('button', { type: 'button', textContent: 'Details are correct, remove note', onclick: () => { t.toConfirm = ''; note.remove(); touch(); refresh(); } })) : null;
+    const isTour = t.type === 'tour';
+    const form = el('div', { className: 'form' }, note,
+      field('Name', t.name, set('name'), { cls: 'half', maxLength: 100 }), tick('Show on website', t.active, set('active'), ''), tick('Site pass included', t.sitePassIncluded, set('sitePassIncluded'), ''),
+      !isTour && el('label', { className: 'half' }, 'Type of ride', el('span', { className: 'small', textContent: ' decides what the booking form asks' }), el('select', { onchange: (e) => { t.ride = e.target.value; touch(); } }, ...[['arrival', 'Airport to a place'], ['departure', 'A place to the airport'], ['return', 'Airport round trip'], ['other', 'Any place to any place']].map(([v, l]) => el('option', { value: v, textContent: l, selected: v === (t.ride || 'other') })))),
+      field('Short description', t.summary, set('summary'), { area: 3, cls: 'wide', maxLength: 600 }), rows,
+      field('Each extra person $', t.extraPerson, set('extraPerson'), { type: 'number', min: 0, step: 'any' }), field('Largest group', t.maxGuests, set('maxGuests'), { type: 'number', min: 1 }),
+      isTour && field('Duration (hours)', t.durationHours, set('durationHours'), { type: 'number', min: 0, step: 'any' }), isTour && field('Difficulty', t.level, set('level'), { maxLength: 40 }), preview,
+      isTour && lines('Stops', t, 'stops'), isTour && lines('What to bring', t, 'bring'), isTour && lines('Start times', t, 'startTimes', { hint: '24-hour, one per line, like 08:00', area: 3 }),
+      photoField(t, refresh),
+      el('div', { className: 'row wide' }, el('button', { type: 'button', textContent: 'Move up', disabled: i === 0, onclick: () => move(-1) }), el('button', { type: 'button', textContent: 'Move down', disabled: i === draft.tours.length - 1, onclick: () => move(1) }),
+        el('button', { type: 'button', textContent: 'Duplicate', onclick: () => { const c = { ...copy(t), id: '', key: uid(), name: t.name + ' (copy)', active: false }; draft.tours.splice(i + 1, 0, c); open = new Set([c.key]); touch(); options(); } }),
+        el('button', { type: 'button', className: 'red', textContent: 'Delete', disabled: draft.tours.length < 2, onclick: () => { if (confirm(`Delete "${t.name || 'this option'}"? It is removed from the website when you save. Existing bookings are kept.`)) { draft.tours.splice(i, 1); touch(); options(); } } })));
+    refresh();
+    return el('details', { className: 'opt', open: open.has(t.key), ontoggle: (e) => { e.target.open ? open.add(t.key) : open.delete(t.key); } }, el('summary', {}, thumb, head, tags, sub), form);
+  }
+  const options = () => $('optionlist').replaceChildren(...draft.tours.map(option));
+  const add = (type) => {
+    const t = { id: '', key: uid(), name: '', type, ...(type === 'transfer' && { ride: 'other' }), active: true, image: '', imageAlt: '', summary: '', stops: [], bring: [], level: '', durationHours: 0, prices: [{ guests: 2, total: '' }], extraPerson: 0, maxGuests: 10, sitePassIncluded: false, startTimes: type === 'tour' ? ['08:00'] : [], toConfirm: '' };
+    draft.tours.unshift(t); open = new Set([t.key]); touch(); options(); $('optionlist').querySelector('input').focus();
+  };
+  $('addtour').onclick = () => add('tour');
+  $('addtransfer').onclick = () => add('transfer');
+
+  // ---------- Settings ----------
+  function settings() {
+    const b = draft.business, k = draft.booking, chips = el('div', { className: 'chips' });
+    const day = el('input', { type: 'date' });
+    const closed = () => chips.replaceChildren(...k.closedDates.map((d) => el('button', { type: 'button', textContent: d + ' ×', ariaLabel: 'Reopen ' + d, onclick: () => { k.closedDates = k.closedDates.filter((x) => x !== d); touch(); closed(); } })));
+    closed();
+    $('settingsform').replaceChildren(
+      el('h3', { className: 'wide', textContent: 'Bookings' }),
+      field('Tours per day', k.toursPerDay, (v) => { k.toursPerDay = v; }, { type: 'number', min: 1 }), field('Minimum notice (hours)', k.minNoticeHours, (v) => { k.minNoticeHours = v; }, { type: 'number', min: 0 }), field('Bookable days ahead', k.maxDaysAhead, (v) => { k.maxDaysAhead = v; }, { type: 'number', min: 1 }),
+      el('div', { className: 'wide' }, el('label', { style: 'max-width:260px' }, 'Close a date', day), el('button', { type: 'button', style: 'margin-top:8px', textContent: 'Close this date', onclick: () => { if (!day.value) return day.focus(); k.closedDates = [...new Set([...k.closedDates, day.value])].sort(); touch(); closed(); } }), chips),
+      field('Booking terms customers agree to', k.terms, (v) => { k.terms = v; }, { area: 3, cls: 'wide', maxLength: 600 }),
+      el('h3', { className: 'wide', textContent: 'Business details' }),
+      ...[['Business name', 'name'], ['Guide', 'guide'], ['Phone', 'phone'], ['Second phone', 'phone2'], ['WhatsApp number', 'whatsapp'], ['Email for bookings', 'email'], ['Address', 'address'], ['Facebook link', 'facebook'], ['Instagram link', 'instagram'], ['Tripadvisor link', 'tripadvisor']].map(([l, key]) => field(l, b[key], (v) => { b[key] = v; }, { cls: 'half' })));
+  }
+
+  // ---------- Bookings ----------
+  const STATUS = { requested: 'New request', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' };
+  function bookings() {
+    const f = $('filter').value, t = data.today;
+    const fresh = data.bookings.filter((b) => b.status === 'requested').length;
+    $('newcount').textContent = fresh;
+    $('newcount').title = fresh + ' new requests';
+    $('newcount').hidden = !fresh;
+    const last = (b) => b.back?.date || b.date; // a round trip stays upcoming until the return ride
+    const keep = { upcoming: (b) => last(b) >= t && b.status !== 'cancelled', requested: (b) => b.status === 'requested', past: (b) => last(b) < t, cancelled: (b) => b.status === 'cancelled', all: () => true }[f];
+    const list = data.bookings.filter(keep).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (f === 'past' ? -1 : 1));
+    const p = (text) => (text ? el('p', { textContent: text }) : null);
+    const change = (b, status, label, cls = '') => el('button', { type: 'button', textContent: label, className: cls, onclick: async (e) => {
+      if (status === 'cancelled' && !confirm(`Cancel booking ${b.ref} for ${b.name}?`)) return;
+      e.target.disabled = true;
+      try { Object.assign(b, (await api('/api/admin/bookings/' + b.ref, { method: 'PATCH', body: JSON.stringify({ status }) })).booking); bookings(); } catch (err) { alert(err.message); e.target.disabled = false; }
+    } });
+    $('bookinglist').replaceChildren(...(list.length ? list.map((b) => el('article', { className: 'bk' },
+      el('div', {}, el('h3', { textContent: b.tourName }), p(`${b.date} at ${b.time}`), p(`${b.guests} ${b.guests === 1 ? 'guest' : 'guests'}, US${Pricing.money(b.total)}`), el('span', { className: 'tag ' + (b.status === 'requested' ? 'warn' : ''), style: 'margin:4px 0 0', textContent: STATUS[b.status] })),
+      el('div', {}, p(b.name), el('p', {}, el('a', { href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), textContent: b.phone }), ' · ', el('a', { href: 'mailto:' + b.email, textContent: b.email })), p('Pickup: ' + b.pickup), p(b.dropoff && 'Drop-off: ' + b.dropoff), p(b.travel && 'Ship or flight: ' + b.travel + (b.flightTime ? ', leaves at ' + b.flightTime : '')),
+        b.back ? el('div', { className: 'leg' }, el('b', { textContent: `Return: ${b.back.date}, pickup at ${b.back.time}` }), p('Pickup: ' + b.back.pickup), p('Drop-off: ' + b.back.dropoff), p(`Flight: ${b.back.travel}, leaves at ${b.back.flightTime}`)) : null, p(b.sign && 'Welcome sign: ' + b.sign), p([b.bags && `${b.bags} large ${b.bags === 1 ? 'bag' : 'bags'}`, b.childSeats && `${b.childSeats} child ${b.childSeats === 1 ? 'seat' : 'seats'}`].filter(Boolean).join(', ')), p(b.notes && 'Notes: ' + b.notes), el('p', { className: 'small', textContent: b.ref })),
+      el('div', { className: 'row' }, b.status === 'requested' && change(b, 'confirmed', 'Confirm', 'main'), b.status === 'confirmed' && change(b, 'completed', 'Mark completed'), (b.status === 'requested' || b.status === 'confirmed') && change(b, 'cancelled', 'Cancel', 'red')))) : [el('p', { className: 'empty', textContent: f === 'upcoming' ? 'No upcoming bookings. New requests from the website appear here.' : 'No bookings here.' })]));
+  }
+  $('filter').onchange = bookings;
+
+  // ---------- Saving ----------
+  function reset() { draft = copy(data.settings); draft.tours.forEach((t) => { t.key = t.id; }); dirty = false; $('save').hidden = true; options(); settings(); }
+  $('undo').onclick = () => { if (confirm('Discard all unsaved changes?')) reset(); };
+  $('savebtn').onclick = async () => {
+    $('savebtn').disabled = true; say('Saving…');
+    try {
+      data.settings = (await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify(draft) })).settings;
+      const was = draft.tours.map((t) => open.has(t.key));
+      open = new Set(data.settings.tours.filter((t, i) => was[i]).map((t) => t.id));
+      reset(); $('save').hidden = false; $('undo').hidden = $('savebtn').hidden = true; say('Saved. The website is updated.');
+      setTimeout(() => { if (!dirty) $('save').hidden = true; }, 4000);
+    } catch (e) { say(e.message, true); } finally { $('savebtn').disabled = false; }
+  };
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+  function tab(name) {
+    if (!['bookings', 'options', 'settings'].includes(name)) name = 'bookings';
+    for (const b of document.querySelectorAll('[role=tab]')) { b.setAttribute('aria-selected', b.dataset.tab === name); $(b.dataset.tab).hidden = b.dataset.tab !== name; }
+    history.replaceState(null, '', '#' + name);
+  }
+  for (const b of document.querySelectorAll('[role=tab]')) b.onclick = () => tab(b.dataset.tab);
+
+  api('/api/admin/data').then((d) => { data = d; $('load').hidden = true; $('mailnote').hidden = d.email; reset(); bookings(); tab(location.hash.slice(1)); }).catch((e) => { $('load').textContent = e.message; });
+}
+</script></body></html>

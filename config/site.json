@@ -1,0 +1,379 @@
+{
+  "_note": "Starting settings only. Once anything is saved in /admin, data/settings.json is used instead.",
+  "rev": 1,
+  "business": {
+    "name": "DG Tours",
+    "guide": "Devon Greenaway",
+    "phone": "+1 767 317 7238",
+    "phone2": "+1 767 295 7238",
+    "whatsapp": "17673177238",
+    "email": "dgtours767@gmail.com",
+    "address": "Bay Street, Portsmouth, Dominica",
+    "facebook": "https://www.facebook.com/dgtoursdominica",
+    "instagram": "https://www.instagram.com/dg_tours/",
+    "tripadvisor": "https://www.tripadvisor.com/Attraction_Review-g667237-d20368142-Reviews-Devon_Greenaway-Portsmouth_Saint_John_Parish_Dominica.html"
+  },
+  "booking": {
+    "toursPerDay": 2,
+    "minNoticeHours": 24,
+    "maxDaysAhead": 365,
+    "closedDates": [],
+    "terms": "I understand this is a booking request. DG Tours will confirm it with me, and I can cancel free of charge up to 24 hours before the start."
+  },
+  "tours": [
+    {
+      "id": "emerald-pool-waterfalls-tubing",
+      "name": "Waterfalls & River Tubing",
+      "type": "tour",
+      "active": true,
+      "image": "/images/tour-waterfalls.jpg",
+      "imageAlt": "Guests swimming below a waterfall in Dominica",
+      "summary": "Three rainforest waterfalls you can swim at, then a float down the river on a tube.",
+      "stops": [
+        "Emerald Pool",
+        "Spanny Falls",
+        "Jacko Falls",
+        "River Tubing"
+      ],
+      "bring": [
+        "Swimwear and a towel",
+        "Shoes that can get wet",
+        "Drinking water"
+      ],
+      "level": "Moderate",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 320
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "09:00"
+      ],
+      "toConfirm": "Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "milton-falls-indian-river",
+      "name": "Milton Falls & Indian River",
+      "type": "tour",
+      "active": true,
+      "image": "/images/tour-milton-falls.jpg",
+      "imageAlt": "Waterfall dropping between rainforest cliffs",
+      "summary": "A walk to a tall waterfall in the north, then a slow boat ride up the Indian River.",
+      "stops": [
+        "Milton Falls",
+        "Indian River"
+      ],
+      "bring": [
+        "Swimwear and a towel",
+        "Shoes that can get wet",
+        "Drinking water"
+      ],
+      "level": "Moderate",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 2,
+          "total": 250
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "09:00"
+      ],
+      "toConfirm": "Placeholder: $60 per extra person, and one guest pays the 2-person price. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "red-rocks-chocolate-batibou",
+      "name": "Red Rocks, Chocolate & Batibou Beach",
+      "type": "tour",
+      "active": true,
+      "image": "/images/tour-red-rocks.jpg",
+      "imageAlt": "Red rock headland above the Atlantic coast",
+      "summary": "The north-east coast in a day: wind-carved red rocks, local chocolate, a river pool and a palm-lined beach.",
+      "stops": [
+        "Red Rocks",
+        "Chocolate Factory",
+        "Chaudiere Pool",
+        "Batibou Beach"
+      ],
+      "bring": [
+        "Swimwear and a towel",
+        "Shoes that can get wet",
+        "Drinking water"
+      ],
+      "level": "Easy",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 320
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "09:00"
+      ],
+      "toConfirm": "Placeholder: the sheet says \"3 Persons\", so 1 or 2 guests also pay $320 for now. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "titou-gorge-trafalgar-champagne",
+      "name": "Titou Gorge, Trafalgar & Champagne Reef",
+      "type": "tour",
+      "active": true,
+      "image": "/images/trafalgar-falls.jpg",
+      "imageAlt": "Twin waterfalls on a green mountainside",
+      "summary": "Swim through a narrow gorge, see the twin falls, soak in hot springs and snorkel over warm volcanic bubbles.",
+      "stops": [
+        "Titou Gorge",
+        "Trafalgar Falls",
+        "Hot Springs",
+        "Champagne Reef"
+      ],
+      "bring": [
+        "Swimwear and a towel",
+        "Shoes that can get wet",
+        "Drinking water"
+      ],
+      "level": "Moderate",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 320
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "09:00"
+      ],
+      "toConfirm": "Placeholder: the sheet says \"3 Persons\", so 1 or 2 guests also pay $320 for now. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "cabrits-hike",
+      "name": "Cabrits Hike",
+      "type": "tour",
+      "active": true,
+      "image": "/images/tour-cabrits.jpg",
+      "imageAlt": "Looking across the bay to forested hills",
+      "summary": "A short hike in the national park next to Portsmouth, with views over the bay.",
+      "stops": [
+        "Cabrits National Park"
+      ],
+      "bring": [
+        "Walking shoes",
+        "Drinking water",
+        "Hat and sun protection"
+      ],
+      "level": "Easy",
+      "durationHours": 3,
+      "prices": [
+        {
+          "guests": 1,
+          "total": 45
+        }
+      ],
+      "extraPerson": 45,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "10:00",
+        "14:00"
+      ],
+      "toConfirm": "Placeholder: $45 each for 3 or more guests. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "middleham-champagne-scotts-head",
+      "name": "Middleham Falls, Champagne Reef & Scotts Head",
+      "type": "tour",
+      "active": true,
+      "image": "/images/scotts-head-aerial.jpg",
+      "imageAlt": "Scotts Head peninsula from the air",
+      "summary": "A rainforest hike to a tall waterfall, a reef to snorkel, and the point where the Atlantic meets the Caribbean.",
+      "stops": [
+        "Middleham Falls",
+        "Champagne Reef",
+        "Scotts Head"
+      ],
+      "bring": [
+        "Swimwear and a towel",
+        "Shoes that can get wet",
+        "Drinking water"
+      ],
+      "level": "Moderate",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 320
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "08:00",
+        "09:00"
+      ],
+      "toConfirm": "Placeholder: the sheet says \"3 Persons\", so 1 or 2 guests also pay $320 for now. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "boiling-lake",
+      "name": "Boiling Lake Hike",
+      "type": "tour",
+      "active": true,
+      "image": "/images/tour-boiling-lake.jpg",
+      "imageAlt": "Hikers on a trail with mountains behind",
+      "summary": "A long, steep day on foot through the mountains to a steaming volcanic lake. For fit hikers.",
+      "stops": [
+        "Boiling Lake"
+      ],
+      "bring": [
+        "Sturdy hiking shoes",
+        "Plenty of drinking water",
+        "Lunch and snacks",
+        "Change of clothes"
+      ],
+      "level": "Challenging",
+      "durationHours": 8,
+      "prices": [
+        {
+          "guests": 1,
+          "total": 345
+        },
+        {
+          "guests": 2,
+          "total": 430
+        }
+      ],
+      "extraPerson": 75,
+      "maxGuests": 8,
+      "sitePassIncluded": false,
+      "startTimes": [
+        "07:00"
+      ],
+      "toConfirm": "Duration, difficulty, start times and the 8-guest limit are placeholders. The photo is a general hiking photo: a real Boiling Lake photo is needed."
+    },
+    {
+      "id": "indian-river",
+      "name": "Indian River Boat Ride",
+      "type": "tour",
+      "active": true,
+      "image": "/images/indian-river.jpg",
+      "imageAlt": "Boat on the Indian River under overhanging trees",
+      "summary": "A quiet boat trip up the river at Portsmouth, under old trees with wide twisting roots. Site pass included.",
+      "stops": [
+        "Indian River"
+      ],
+      "bring": [
+        "Camera",
+        "Insect repellent",
+        "Drinking water"
+      ],
+      "level": "Easy",
+      "durationHours": 2,
+      "prices": [
+        {
+          "guests": 2,
+          "total": 185
+        }
+      ],
+      "extraPerson": 60,
+      "maxGuests": 10,
+      "sitePassIncluded": true,
+      "startTimes": [
+        "08:00",
+        "10:00",
+        "14:00"
+      ],
+      "toConfirm": "Placeholder: $60 per extra person, and one guest pays the couple price. Duration, difficulty, start times and the 10-guest limit are placeholders."
+    },
+    {
+      "id": "airport-arrival",
+      "name": "Airport to your door",
+      "type": "transfer", "ride": "arrival",
+      "active": true,
+      "image": "/images/van.jpg",
+      "imageAlt": "Private transfer vehicle",
+      "summary": "Your driver meets you at Douglas-Charles (DOM) or Canefield (DCF) airport with your name on a sign, and takes you to where you are staying.",
+      "stops": [],
+      "bring": [],
+      "level": "",
+      "durationHours": 0,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 70
+        }
+      ],
+      "extraPerson": 15,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [],
+      "toConfirm": "Placeholder: no transfer prices were supplied. Price and the 10-guest limit are made up."
+    },
+    {
+      "id": "airport-departure",
+      "name": "Your door to the airport",
+      "type": "transfer", "ride": "departure",
+      "active": true,
+      "image": "/images/van.jpg",
+      "imageAlt": "Private transfer vehicle",
+      "summary": "We collect you from where you are staying and take you to Douglas-Charles (DOM) or Canefield (DCF) airport in time for your flight.",
+      "stops": [],
+      "bring": [],
+      "level": "",
+      "durationHours": 0,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 70
+        }
+      ],
+      "extraPerson": 15,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [],
+      "toConfirm": "Placeholder: no transfer prices were supplied. Price and the 10-guest limit are made up."
+    },
+    {
+      "id": "airport-round-trip",
+      "name": "Airport round trip",
+      "type": "transfer", "ride": "return",
+      "active": true,
+      "image": "/images/van.jpg",
+      "imageAlt": "Private transfer vehicle",
+      "summary": "Both rides arranged at once: we meet you when you land at Douglas-Charles (DOM) or Canefield (DCF) airport, and take you back when you leave.",
+      "stops": [],
+      "bring": [],
+      "level": "",
+      "durationHours": 0,
+      "prices": [
+        {
+          "guests": 3,
+          "total": 130
+        }
+      ],
+      "extraPerson": 25,
+      "maxGuests": 10,
+      "sitePassIncluded": false,
+      "startTimes": [],
+      "toConfirm": "Placeholder: no transfer prices were supplied. Price and the 10-guest limit are made up."
+    }
+  ]
+}
