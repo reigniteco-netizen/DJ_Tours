@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { createStore, PHOTO } = require('./lib/store');
 const SITE_PHOTOS = require('./config/photos.json');
-const { validateSettings, validDate, str, TIME, EMAIL, AIRPORTS } = require('./lib/config');
+const { validateSettings, validDate, str, code, commissionFor, TIME, EMAIL, AIRPORTS } = require('./lib/config');
 const Pricing = require('./public/js/pricing');
 const mail = require('./lib/mail');
 const pages = require('./lib/pages');
@@ -17,7 +17,12 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 if (!ADMIN_PASSWORD) console.error('ADMIN_PASSWORD is not set, so the admin page is off. Add it to .env.');
 
 const STARTING = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'site.json'), 'utf8'));
-const loadConfig = () => store.read('settings') || STARTING;
+const loadConfig = () => { const c = store.read('settings') || STARTING; return c.partners ? c : { ...c, partners: [] }; };
+// The partner and commission saved on a booking, or nothing if the code is not one of ours.
+function partnerFor(config, total, given, { anyStatus = false } = {}) {
+  const p = config.partners.find((x) => x.code === code(given) && (anyStatus || x.active));
+  return p ? { partner: { code: p.code, name: p.name, kind: p.kind, amount: p.amount }, commission: commissionFor(p, total), commissionPaid: false } : {};
+}
 const loadBookings = () => store.read('bookings', []);
 const active = (config) => config.tours.filter((t) => t.active);
 
@@ -170,7 +175,7 @@ app.post('/api/bookings', (req, res) => {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const booking = {
     ref: 'DG-' + [...crypto.randomBytes(6)].map((x) => alphabet[x % 32]).join(''),
-    status: 'requested', type: tour.type, tourId: tour.id, tourName: tour.name, date, time, guests, total, ...b, createdAt: new Date().toISOString(),
+    status: 'requested', type: tour.type, tourId: tour.id, tourName: tour.name, date, time, guests, total, ...b, ...partnerFor(config, total, body.partner), createdAt: new Date().toISOString(),
   };
   store.write('bookings', [...bookings, booking]);
   store.later(() => mail.toCustomer(config.business, booking, 'requested'));
@@ -217,20 +222,42 @@ app.delete('/api/admin/photos/:id', async (req, res, next) => {
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
+// Changes a booking's status, its partner, or whether the partner's commission is paid.
 app.patch('/api/admin/bookings/:ref', (req, res) => {
-  const status = req.body?.status;
-  if (!['requested', 'confirmed', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ error: 'Unknown status.' });
+  const body = req.body || {};
+  const status = body.status;
+  if (status !== undefined && !['requested', 'confirmed', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ error: 'Unknown status.' });
   const bookings = loadBookings();
   const booking = bookings.find((b) => b.ref === req.params.ref);
   if (!booking) return res.status(404).json({ error: 'Booking not found.' });
-  const changed = booking.status !== status;
-  booking.status = status;
+  if (body.partner !== undefined) {
+    const found = partnerFor(loadConfig(), booking.total, body.partner, { anyStatus: true });
+    if (body.partner && !found.partner) return res.status(400).json({ error: 'There is no partner with that code.' });
+    delete booking.partner; delete booking.commission; delete booking.commissionPaid;
+    Object.assign(booking, found);
+  }
+  if (body.commissionPaid !== undefined) {
+    if (!booking.partner) return res.status(400).json({ error: 'This booking has no partner.' });
+    booking.commissionPaid = body.commissionPaid === true;
+  }
+  const changed = status !== undefined && booking.status !== status;
+  if (status !== undefined) booking.status = status;
   store.write('bookings', bookings);
   if (changed && (status === 'confirmed' || status === 'cancelled')) {
     const { business } = loadConfig();
     store.later(() => mail.toCustomer(business, booking, status));
   }
   res.json({ booking });
+});
+
+// Marks a partner's commission as paid on several bookings at once.
+app.post('/api/admin/commissions/paid', (req, res) => {
+  const refs = new Set(Array.isArray(req.body?.refs) ? req.body.refs.map(String) : []);
+  const bookings = loadBookings();
+  const paid = bookings.filter((b) => refs.has(b.ref) && b.partner && b.status === 'completed');
+  for (const b of paid) b.commissionPaid = true;
+  store.write('bookings', bookings);
+  res.json({ bookings: paid });
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

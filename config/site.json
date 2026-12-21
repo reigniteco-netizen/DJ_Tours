@@ -306,7 +306,8 @@
     {
       "id": "airport-arrival",
       "name": "Airport to your door",
-      "type": "transfer", "ride": "arrival",
+      "type": "transfer",
+      "ride": "arrival",
       "active": true,
       "image": "/images/van.jpg",
       "imageAlt": "Private transfer vehicle",
@@ -330,7 +331,8 @@
     {
       "id": "airport-departure",
       "name": "Your door to the airport",
-      "type": "transfer", "ride": "departure",
+      "type": "transfer",
+      "ride": "departure",
       "active": true,
       "image": "/images/van.jpg",
       "imageAlt": "Private transfer vehicle",
@@ -354,7 +356,8 @@
     {
       "id": "airport-round-trip",
       "name": "Airport round trip",
-      "type": "transfer", "ride": "return",
+      "type": "transfer",
+      "ride": "return",
       "active": true,
       "image": "/images/van.jpg",
       "imageAlt": "Private transfer vehicle",
@@ -374,6 +377,16 @@
       "sitePassIncluded": false,
       "startTimes": [],
       "toConfirm": "Placeholder: no transfer prices were supplied. Price and the 10-guest limit are made up."
+    }
+  ],
+  "partners": [
+    {
+      "code": "ICD01",
+      "name": "InterContinental Dominica",
+      "kind": "percent",
+      "amount": 10,
+      "contact": "",
+      "active": true
     }
   ]
 }

@@ -218,6 +218,9 @@
   // Warn before leaving a form that has been started but not sent.
   addEventListener('beforeunload', (e) => { if (changed && !sent) e.preventDefault(); });
 
+  // The partner code saved from a partner link in the last 30 days, if there is one.
+  const partner = () => { try { const p = JSON.parse(localStorage.getItem('dg-partner')); return p && Date.now() - p.at < 30 * 86400e3 ? p.code : ''; } catch { return ''; } };
+
   $('book').addEventListener('submit', async (e) => {
     e.preventDefault();
     const problem = firstProblem();
@@ -230,7 +233,7 @@
       const value = (id) => $(id).value.trim();
       const res = await fetch('/api/bookings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tourId: tour().id, guests: guests(), date, time, pickup: pickup(), dropoff: dropoff(), travel: value('travel'), flightTime: form().flight ? value('flight') : '', back: back(), sign: value('sign'), bags: Number(value('bags')), childSeats: Number(value('seats')), name: value('name'), email: value('email'), phone: value('phone'), notes: value('notes'), website: value('website'), agree: true, expectedTotal: total() }),
+        body: JSON.stringify({ tourId: tour().id, guests: guests(), date, time, pickup: pickup(), dropoff: dropoff(), travel: value('travel'), flightTime: form().flight ? value('flight') : '', back: back(), sign: value('sign'), bags: Number(value('bags')), childSeats: Number(value('seats')), name: value('name'), email: value('email'), phone: value('phone'), notes: value('notes'), website: value('website'), agree: true, expectedTotal: total(), partner: partner() }),
       });
       const data = await res.json();
       if (!res.ok) {

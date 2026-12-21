@@ -117,6 +117,7 @@ header img{width:96px}
 header h1{display:none}
 .view{padding:0 16px}
 [role=tab]{font-size:15px;padding:0 4px;white-space:nowrap}
+[role=tablist]{display:grid;grid-template-columns:1fr 1fr;border-radius:24px}
 .count{margin-left:5px;min-width:22px;padding:0 6px;line-height:22px}
 .wrap{width:calc(100% - 32px)}
 main{padding:20px 0}
@@ -132,11 +133,31 @@ summary>.tags{grid-column:2;grid-row:auto}
 #save p{width:100%}
 #save button{flex:1;padding-inline:12px;white-space:nowrap}
 }
+/* Partners */
+.report{background:#fff;border-radius:22px;padding:8px 22px 14px;margin-bottom:30px;overflow-x:auto}
+.report table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:760px}
+.report th,.report td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.report th:first-child,.report td:first-child{text-align:left}
+.report thead th{font-size:14px;font-weight:600;color:var(--mute)}
+.report tfoot td{border-bottom:0;font-weight:700}
+.report td b{display:block}
+.report button{min-height:38px;padding:4px 14px;font-size:15px;white-space:nowrap}
+.partner{background:#fff;border-radius:22px;margin-bottom:14px}
+.partner .form{padding-top:22px}
+.link{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--mint);border-radius:14px;padding:10px 10px 10px 16px}
+.link code{flex:1;min-width:0;overflow-wrap:anywhere;font:600 15px var(--font);color:var(--deep)}
+.ref{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.ref select{width:auto;min-height:38px;margin:0;padding:4px 12px;font-size:15px}
+.ref button{min-height:38px;padding:4px 14px;font-size:15px}
+.tag.paid{background:var(--lime);color:var(--ink)}
 </style></head><body>
-<header><div class="wrap"><img src="/images/logo.png" alt="DG Tours" width="328" height="155"><h1>Admin</h1><div role="tablist"><button role="tab" data-tab="bookings" aria-selected="true">Bookings<span class="count" id="newcount" hidden></span></button><button role="tab" data-tab="options" aria-selected="false">Tour options</button><button role="tab" data-tab="settings" aria-selected="false">Settings</button></div><a class="view" href="/" target="_blank">View website</a></div></header>
+<header><div class="wrap"><img src="/images/logo.png" alt="DG Tours" width="328" height="155"><h1>Admin</h1><div role="tablist"><button role="tab" data-tab="bookings" aria-selected="true">Bookings<span class="count" id="newcount" hidden></span></button><button role="tab" data-tab="options" aria-selected="false">Tour options</button><button role="tab" data-tab="partners" aria-selected="false">Partners</button><button role="tab" data-tab="settings" aria-selected="false">Settings</button></div><a class="view" href="/" target="_blank">View website</a></div></header>
 <main class="wrap"><p id="load">Loading…</p>
 <section id="bookings" hidden><div class="bar"><h2>Bookings</h2><label class="row">Show <select id="filter" style="width:auto"><option value="upcoming">Upcoming</option><option value="requested">New requests</option><option value="past">Past</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></label></div><p id="mailnote" class="small" style="margin-bottom:14px">Email is not set up yet, so customers are not emailed. Contact them by phone or WhatsApp.</p><div id="bookinglist"></div></section>
 <section id="options" hidden><div class="bar"><h2>Tour options</h2><div class="row"><button id="addtour">Add a tour</button><button id="addtransfer">Add a ride</button></div></div><p style="margin-bottom:18px">Open an option to change anything about it. They appear on the website in this order.</p><div id="optionlist"></div></section>
+<section id="partners" hidden><div class="bar"><h2>Partners</h2><label class="row">Tours in <select id="period" style="width:auto"><option value="month">This month</option><option value="last">Last month</option><option value="year">This year</option><option value="all">All time</option></select></label></div>
+<p style="margin-bottom:18px">Bookings made through each partner's link. Commission is earned once a booking is marked completed. Cancelled bookings don't count.</p><div class="report" id="report"></div>
+<div class="bar"><h2>Your partners</h2><button id="addpartner">Add a partner</button></div><p style="margin-bottom:18px">Give each partner their own link. Anyone who opens it and books within 30 days counts for that partner.</p><div id="partnerlist"></div></section>
 <section id="settings" hidden><h2 style="margin-bottom:18px">Settings</h2><div class="form" id="settingsform"></div></section></main>
 <dialog id="library" aria-labelledby="librarytitle"><div class="bar"><h2 id="librarytitle">Choose a photo</h2><form method="dialog"><button>Close</button></form></div><p id="photonote" role="status"></p><div id="photogrid"></div></dialog>
 <div id="save" hidden><p id="msg" role="status"></p><button id="undo">Discard changes</button><button class="main" id="savebtn">Save changes</button></div>
@@ -306,6 +327,85 @@ summary>.tags{grid-column:2;grid-row:auto}
       ...[['Business name', 'name'], ['Guide', 'guide'], ['Phone', 'phone'], ['Second phone', 'phone2'], ['WhatsApp number', 'whatsapp'], ['Email for bookings', 'email'], ['Address', 'address'], ['Facebook link', 'facebook'], ['Instagram link', 'instagram'], ['Tripadvisor link', 'tripadvisor']].map(([l, key]) => field(l, b[key], (v) => { b[key] = v; }, { cls: 'half' })));
   }
 
+  // ---------- Partners ----------
+  const money = (n) => 'US' + Pricing.money(n);
+  const rate = (p) => (p.kind === 'flat' ? money(Number(p.amount) || 0) + ' a booking' : (Number(p.amount) || 0) + '% of the price');
+  const linkFor = (code) => location.origin + '/book?ref=' + encodeURIComponent(code);
+  function inPeriod(date) {
+    const t = data.today, y = t.slice(0, 4), m = t.slice(0, 7);
+    const last = new Date(Date.UTC(+y, +t.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+    return { month: date.startsWith(m), last: date.startsWith(last), year: date.startsWith(y), all: true }[$('period').value];
+  }
+  function report() {
+    const rows = new Map(data.settings.partners.map((p) => [p.code, { code: p.code, name: p.name, list: [] }]));
+    for (const b of data.bookings) {
+      if (!b.partner || b.status === 'cancelled' || !inPeriod(b.date)) continue;
+      if (!rows.has(b.partner.code)) rows.set(b.partner.code, { code: b.partner.code, name: b.partner.name, list: [] });
+      rows.get(b.partner.code).list.push(b);
+    }
+    const sum = (list, key = 'commission') => list.reduce((n, b) => n + (Number(b[key]) || 0), 0);
+    const all = [...rows.values()].map((r) => {
+      const done = r.list.filter((b) => b.status === 'completed'), unpaid = done.filter((b) => !b.commissionPaid);
+      return { ...r, done, unpaid, sales: sum(done, 'total'), earned: sum(done), owed: sum(unpaid), coming: sum(r.list.filter((b) => b.status !== 'completed')) };
+    }).sort((a, b) => b.list.length - a.list.length || b.sales - a.sales || a.name.localeCompare(b.name));
+    const pay = (r) => el('button', { type: 'button', textContent: 'Mark ' + money(r.owed) + ' paid', onclick: async (e) => {
+      if (!confirm(`Mark ${money(r.owed)} commission as paid to ${r.name}? This covers ${r.unpaid.length} completed ${r.unpaid.length === 1 ? 'booking' : 'bookings'}.`)) return;
+      e.target.disabled = true;
+      try {
+        const { bookings: paid } = await api('/api/admin/commissions/paid', { method: 'POST', body: JSON.stringify({ refs: r.unpaid.map((b) => b.ref) }) });
+        for (const p of paid) Object.assign(data.bookings.find((b) => b.ref === p.ref), p);
+        report(); bookings();
+      } catch (err) { alert(err.message); e.target.disabled = false; }
+    } });
+    const total = (key) => money(all.reduce((n, r) => n + r[key], 0));
+    const td = (text) => el('td', { textContent: text });
+    $('report').replaceChildren(all.length ? el('table', {},
+      el('thead', {}, el('tr', {}, ...['Partner', 'Bookings', 'Completed', 'Sales', 'Commission earned', 'Still to pay', 'Coming up', ''].map((h) => el('th', { scope: 'col', textContent: h })))),
+      el('tbody', {}, ...all.map((r) => el('tr', {}, el('td', {}, el('b', { textContent: r.name }), el('span', { className: 'small', textContent: r.code })),
+        td(r.list.length), td(r.done.length), td(money(r.sales)), td(money(r.earned)), td(money(r.owed)), td(money(r.coming)), el('td', {}, r.owed > 0 ? pay(r) : '')))),
+      el('tfoot', {}, el('tr', {}, td('All partners'), td(all.reduce((n, r) => n + r.list.length, 0)), td(all.reduce((n, r) => n + r.done.length, 0)), td(total('sales')), td(total('earned')), td(total('owed')), td(total('coming')), td(''))))
+      : el('p', { className: 'empty', textContent: 'Add a partner below to start tracking their bookings.' }));
+  }
+  $('period').onchange = report;
+
+  function partnerCard(p, i) {
+    const link = el('code'), about = el('span', { className: 'small' });
+    const draw = () => { link.textContent = p.code ? linkFor(p.code.toUpperCase()) : 'Enter a code to get the link'; about.textContent = ' ' + rate(p); };
+    const set = (key) => (v) => { p[key] = key === 'code' ? v.toUpperCase().replace(/\s+/g, '') : v; draw(); };
+    const copied = el('span', { className: 'small', role: 'status' });
+    const card = el('div', { className: 'partner' }, el('div', { className: 'form' },
+      field('Partner name', p.name, set('name'), { cls: 'half', maxLength: 100, placeholder: 'InterContinental Dominica' }),
+      field('Partner code', p.code, set('code'), { maxLength: 20, placeholder: 'ICD01', spellcheck: false, autocapitalize: 'characters' }),
+      tick('Link works', p.active, set('active'), ''),
+      el('label', {}, 'Commission', el('select', { onchange: (e) => { p.kind = e.target.value; touch(); draw(); } }, el('option', { value: 'percent', textContent: 'Percent of the price', selected: p.kind !== 'flat' }), el('option', { value: 'flat', textContent: 'Fixed amount a booking', selected: p.kind === 'flat' }))),
+      field('Amount', p.amount, set('amount'), { type: 'number', min: 0, step: 'any', hint: p.kind === 'flat' ? 'US$' : '%' }),
+      field('Contact', p.contact, set('contact'), { cls: 'half', maxLength: 200, placeholder: 'Name, phone or email' }),
+      el('div', { className: 'wide' }, el('p', { className: 'small', style: 'margin-bottom:6px' }, 'Their link,', about), el('div', { className: 'link' }, link,
+        el('button', { type: 'button', textContent: 'Copy link', onclick: async () => { try { await navigator.clipboard.writeText(link.textContent); copied.textContent = dirty ? 'Copied. Save your changes so the link works.' : 'Copied.'; } catch { copied.textContent = 'Select the link and copy it.'; } } })), copied),
+      el('div', { className: 'row wide' }, el('button', { type: 'button', className: 'red', textContent: 'Delete partner', onclick: () => { if (confirm(`Delete ${p.name || 'this partner'}? Their link stops working when you save. Their past bookings and commission are kept.`)) { draft.partners.splice(i, 1); touch(); partners(); } } }))));
+    draw();
+    return card;
+  }
+  const partners = () => $('partnerlist').replaceChildren(...(draft.partners.length ? draft.partners.map(partnerCard) : [el('p', { className: 'empty', textContent: 'No partners yet.' })]));
+  $('addpartner').onclick = () => { draft.partners.unshift({ code: '', name: '', kind: 'percent', amount: 10, contact: '', active: true }); touch(); partners(); $('partnerlist').querySelector('input').focus(); };
+
+  // The partner line on a booking: who sent it, their commission, and a way to change it.
+  function partnerLine(b) {
+    const choose = el('select', { ariaLabel: 'Partner for ' + b.ref, onchange: async () => {
+      choose.disabled = true;
+      try { Object.assign(b, { partner: undefined, commission: undefined, commissionPaid: undefined }, (await api('/api/admin/bookings/' + b.ref, { method: 'PATCH', body: JSON.stringify({ partner: choose.value }) })).booking); bookings(); report(); } catch (err) { alert(err.message); choose.disabled = false; }
+    } }, el('option', { value: '', textContent: 'No partner' }), ...data.settings.partners.map((p) => el('option', { value: p.code, textContent: p.name, selected: b.partner?.code === p.code })));
+    if (b.partner && !data.settings.partners.some((p) => p.code === b.partner.code)) choose.append(el('option', { value: b.partner.code, textContent: b.partner.name, selected: true }));
+    const paid = b.partner && b.status === 'completed' && !b.commissionPaid ? el('button', { type: 'button', textContent: 'Mark commission paid', onclick: async (e) => {
+      e.target.disabled = true;
+      try { Object.assign(b, (await api('/api/admin/bookings/' + b.ref, { method: 'PATCH', body: JSON.stringify({ commissionPaid: true }) })).booking); bookings(); report(); } catch (err) { alert(err.message); e.target.disabled = false; }
+    } }) : null;
+    if (!b.partner && !data.settings.partners.length) return null;
+    return el('div', { className: 'ref wide' }, el('span', { className: 'small', textContent: 'Partner' }), choose,
+      b.partner ? el('span', { textContent: 'Commission ' + money(b.commission) }) : null,
+      b.partner ? el('span', { className: 'tag ' + (b.commissionPaid ? 'paid' : ''), style: 'margin:0', textContent: b.commissionPaid ? 'Paid' : b.status === 'completed' ? 'Not paid yet' : b.status === 'cancelled' ? 'No commission' : 'Due when completed' }) : null, paid);
+  }
+
   // ---------- Bookings ----------
   const STATUS = { requested: 'New request', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' };
   function bookings() {
@@ -321,18 +421,18 @@ summary>.tags{grid-column:2;grid-row:auto}
     const change = (b, status, label, cls = '') => el('button', { type: 'button', textContent: label, className: cls, onclick: async (e) => {
       if (status === 'cancelled' && !confirm(`Cancel booking ${b.ref} for ${b.name}?`)) return;
       e.target.disabled = true;
-      try { Object.assign(b, (await api('/api/admin/bookings/' + b.ref, { method: 'PATCH', body: JSON.stringify({ status }) })).booking); bookings(); } catch (err) { alert(err.message); e.target.disabled = false; }
+      try { Object.assign(b, (await api('/api/admin/bookings/' + b.ref, { method: 'PATCH', body: JSON.stringify({ status }) })).booking); bookings(); report(); } catch (err) { alert(err.message); e.target.disabled = false; }
     } });
     $('bookinglist').replaceChildren(...(list.length ? list.map((b) => el('article', { className: 'bk' },
       el('div', {}, el('h3', { textContent: b.tourName }), p(`${b.date} at ${b.time}`), p(`${b.guests} ${b.guests === 1 ? 'guest' : 'guests'}, US${Pricing.money(b.total)}`), el('span', { className: 'tag ' + (b.status === 'requested' ? 'warn' : ''), style: 'margin:4px 0 0', textContent: STATUS[b.status] })),
       el('div', {}, p(b.name), el('p', {}, el('a', { href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), textContent: b.phone }), ' · ', el('a', { href: 'mailto:' + b.email, textContent: b.email })), p('Pickup: ' + b.pickup), p(b.dropoff && 'Drop-off: ' + b.dropoff), p(b.travel && 'Ship or flight: ' + b.travel + (b.flightTime ? ', leaves at ' + b.flightTime : '')),
         b.back ? el('div', { className: 'leg' }, el('b', { textContent: `Return: ${b.back.date}, pickup at ${b.back.time}` }), p('Pickup: ' + b.back.pickup), p('Drop-off: ' + b.back.dropoff), p(`Flight: ${b.back.travel}, leaves at ${b.back.flightTime}`)) : null, p(b.sign && 'Welcome sign: ' + b.sign), p([b.bags && `${b.bags} large ${b.bags === 1 ? 'bag' : 'bags'}`, b.childSeats && `${b.childSeats} child ${b.childSeats === 1 ? 'seat' : 'seats'}`].filter(Boolean).join(', ')), p(b.notes && 'Notes: ' + b.notes), el('p', { className: 'small', textContent: b.ref })),
-      el('div', { className: 'row' }, b.status === 'requested' && change(b, 'confirmed', 'Confirm', 'main'), b.status === 'confirmed' && change(b, 'completed', 'Mark completed'), (b.status === 'requested' || b.status === 'confirmed') && change(b, 'cancelled', 'Cancel', 'red')))) : [el('p', { className: 'empty', textContent: f === 'upcoming' ? 'No upcoming bookings. New requests from the website appear here.' : 'No bookings here.' })]));
+      el('div', { className: 'row' }, b.status === 'requested' && change(b, 'confirmed', 'Confirm', 'main'), b.status === 'confirmed' && change(b, 'completed', 'Mark completed'), (b.status === 'requested' || b.status === 'confirmed') && change(b, 'cancelled', 'Cancel', 'red')), partnerLine(b))) : [el('p', { className: 'empty', textContent: f === 'upcoming' ? 'No upcoming bookings. New requests from the website appear here.' : 'No bookings here.' })]));
   }
   $('filter').onchange = bookings;
 
   // ---------- Saving ----------
-  function reset() { draft = copy(data.settings); draft.tours.forEach((t) => { t.key = t.id; }); dirty = false; $('save').hidden = true; options(); settings(); }
+  function reset() { data.settings.partners ||= []; draft = copy(data.settings); draft.tours.forEach((t) => { t.key = t.id; }); dirty = false; $('save').hidden = true; options(); settings(); partners(); report(); }
   $('undo').onclick = () => { if (confirm('Discard all unsaved changes?')) reset(); };
   $('savebtn').onclick = async () => {
     $('savebtn').disabled = true; say('Saving…');
@@ -347,7 +447,7 @@ summary>.tags{grid-column:2;grid-row:auto}
   addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
   function tab(name) {
-    if (!['bookings', 'options', 'settings'].includes(name)) name = 'bookings';
+    if (!['bookings', 'options', 'partners', 'settings'].includes(name)) name = 'bookings';
     for (const b of document.querySelectorAll('[role=tab]')) { b.setAttribute('aria-selected', b.dataset.tab === name); $(b.dataset.tab).hidden = b.dataset.tab !== name; }
     history.replaceState(null, '', '#' + name);
   }

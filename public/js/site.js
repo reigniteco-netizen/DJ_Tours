@@ -1,4 +1,10 @@
 {
+  // A partner link like /book?ref=ICD01 is remembered for 30 days, so the booking counts for that partner.
+  try {
+    const ref = new URLSearchParams(location.search).get("ref");
+    if (ref && /^[A-Za-z0-9-]{2,20}$/.test(ref)) localStorage.setItem("dg-partner", JSON.stringify({ code: ref.toUpperCase(), at: Date.now() }));
+  } catch {}
+
   const menu = document.getElementById('menu'), nav = document.getElementById('nav');
   const toggle = (open) => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
   menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
