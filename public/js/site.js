@@ -7,6 +7,20 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus(); } });
   document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !e.target.closest('#nav,#menu')) toggle(false); });
 
+  // On phones the header slides back in when you scroll up, and away when you scroll down.
+  {
+    const top = document.querySelector(".top"), phone = matchMedia("(max-width:1000px)");
+    let last = scrollY;
+    addEventListener("scroll", () => {
+      const y = scrollY, stuck = top.classList.contains("stuck");
+      if (!phone.matches || y <= 10) top.classList.remove("stuck", "anim", "show");
+      else if (!stuck && y > 240) { top.classList.add("stuck"); requestAnimationFrame(() => requestAnimationFrame(() => top.classList.add("anim"))); }
+      else if (stuck && y < last - 4) top.classList.add("show");
+      else if (stuck && y > last + 4 && !nav.classList.contains("open")) top.classList.remove("show");
+      last = y;
+    }, { passive: true });
+  }
+
   // Price for the chosen tour and group on the home page
   if (document.getElementById('quick')) {
     const [pick, guests, out] = ['q-tour', 'q-guests', 'q-total'].map((id) => document.getElementById(id));
