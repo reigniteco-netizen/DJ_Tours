@@ -59,7 +59,16 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:7px}
 .round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #ffffffa8;color:#fff}
 .round:hover{background:#ffffff1f}
 .round .icon{width:19px;height:19px}
-#menu{display:none;min-height:44px;background:none;border:1.5px solid #ffffffa8;border-radius:999px;color:#fff;font:600 15px var(--font);padding:6px 18px;cursor:pointer}
+#menu{display:none;place-items:center;width:44px;height:44px;padding:0;background:none;border:1.5px solid #ffffffa8;border-radius:50%;color:#fff;cursor:pointer}
+/* Three lines that turn into a cross while the menu is open */
+.lines,.lines::before,.lines::after{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s ease,background-color .2s ease}
+.lines{position:relative}
+.lines::before,.lines::after{content:"";position:absolute;left:0;top:0}
+.lines::before{transform:translateY(-6px)}
+.lines::after{transform:translateY(6px)}
+#menu[aria-expanded=true] .lines{background:transparent}
+#menu[aria-expanded=true] .lines::before{background:#fff;transform:rotate(45deg)}
+#menu[aria-expanded=true] .lines::after{background:#fff;transform:rotate(-45deg)}
 
 /* Hero panels */
 .hero{position:relative;margin:16px;border-radius:var(--radius);background:radial-gradient(85% 75% at 50% 32%,#3d9256,var(--deep) 72%);color:#fff;overflow:hidden}
@@ -346,7 +355,7 @@ nav{gap:20px}
 @media(max-width:1000px){
 .bar{gap:12px;justify-content:space-between}
 .logo img{width:100px}
-#menu{display:block}
+#menu{display:grid}
 .pill{padding:9px 18px}
 .pill .long{display:none}
 .pill .short{display:inline}
@@ -408,6 +417,6 @@ fieldset{padding:24px 18px}
 .pair{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:400px){.kinds{grid-template-columns:minmax(0,1fr)}.kinds>div:nth-child(odd){transform:none}}
-@media(max-width:400px){.logo img{width:84px}#menu{padding:6px 14px}.pill{padding:9px 14px}}
-@media(max-width:370px){.round{display:none}.navcall{display:block}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.top.stuck.anim{transition:none}.pic img{transition:none}}
+@media(max-width:400px){.logo img{width:84px}.pill{padding:9px 14px}}
+@media(max-width:350px){.round{display:none}.navcall{display:block}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.top.stuck.anim,.lines,.lines::before,.lines::after{transition:none}.pic img{transition:none}}
