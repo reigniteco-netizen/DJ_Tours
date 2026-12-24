@@ -76,6 +76,9 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:7px}
 
 /* Home: the giant two-line name around a tilted photo */
 .home{padding:128px 0 24px}
+/* Lighter shade than the other heroes so the lake shows, darkest behind the menu and the intro line */
+.hero.home::after{background:linear-gradient(180deg,#0f2e1bcc,#123a2280 26%,#123a2299 58%,#0f2e1bb3)}
+.home .lede{color:#fff}
 .display{position:relative;margin:0 auto;max-width:none!important;text-align:center;text-transform:uppercase;font-weight:800;font-size:clamp(54px,15vw,214px);line-height:.84;letter-spacing:-.05em}
 .display .l1{display:block;position:relative;z-index:1;color:#b6f2a1}
 .display .l2{display:block;position:relative;z-index:3;color:#fff}
@@ -366,6 +369,9 @@ nav a{padding:12px 0;font-size:17px;opacity:1;border-bottom:1px solid #ffffff1a}
 .bar{width:calc(100% - 32px)}
 .wrap,.wide{width:calc(100% - 40px)}
 .home .wrap{width:calc(100% - 24px)}
+.hero.home{background:var(--deep)}
+.home>img{height:480px;object-position:28% 50%}
+.hero.home::after{background:linear-gradient(180deg,#0f2e1bb3,#123a2273 130px,#123a228c 300px,var(--deep) 480px)}
 .display{font-size:16.2vw}
 .display .shot{width:25vw;border-radius:14px}
 .display .shot img{border-width:4px;border-radius:14px}
