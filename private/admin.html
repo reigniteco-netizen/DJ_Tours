@@ -133,6 +133,10 @@ summary>.tags{grid-column:2;grid-row:auto}
 #save p{width:100%}
 #save button{flex:1;padding-inline:12px;white-space:nowrap}
 }
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-bottom:14px}
+.gallery:empty{display:none}
+.gallery img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px}
+.gallery button{margin-top:8px}
 /* Partners */
 .report{background:#fff;border-radius:22px;padding:8px 22px 14px;margin-bottom:30px;overflow-x:auto}
 .report table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:760px}
@@ -225,7 +229,7 @@ summary>.tags{grid-column:2;grid-row:auto}
       grid.replaceChildren(...photos.map((p, i) => el('div', {},
         el('button', { type: 'button', className: 'pickphoto', ariaLabel: 'Use this photo: ' + (p.alt || 'uploaded photo ' + (i + 1)), ariaPressed: String(p.url === current), onclick: () => { box.close(); use(p); } }, el('img', { src: p.url, alt: '', loading: 'lazy' })),
         p.uploaded ? el('button', { type: 'button', className: 'red', textContent: 'Delete', ariaLabel: 'Delete uploaded photo ' + (i + 1), onclick: async () => {
-          const user = draft.tours.find((t) => t.image === p.url);
+          const user = draft.tours.find((t) => t.image === p.url || t.gallery.some((g) => g.url === p.url));
           if (user) { note.textContent = `This photo is used by "${user.name}". Give that option another photo first.`; return; }
           if (!confirm('Delete this photo? This cannot be undone.')) return;
           try { await api('/api/admin/photos/' + p.url.split('/').pop(), { method: 'DELETE' }); await show(); } catch (e) { note.textContent = e.message; }
@@ -257,6 +261,32 @@ summary>.tags{grid-column:2;grid-row:auto}
     draw();
     return el('div', { className: 'photo wide' }, view, el('div', {}, el('h3', { textContent: 'Photo' }),
       el('div', { className: 'row' }, send, el('button', { type: 'button', textContent: 'Choose from your photos', onclick: () => library(t.image, (p) => { status.textContent = ''; change(p.url, p.alt); }) }), remove, file), status, about));
+  }
+
+  // Extra photos for the tour's own page
+  function galleryField(t) {
+    const grid = el('div', { className: 'gallery' }), status = el('p', { className: 'small', role: 'status' });
+    const file = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const draw = () => grid.replaceChildren(...t.gallery.map((g, i) => el('div', {}, el('img', { src: g.url, alt: g.alt || 'Extra photo ' + (i + 1), loading: 'lazy' }),
+      field('Description', g.alt, (v) => { g.alt = v; }, { maxLength: 200 }),
+      el('button', { type: 'button', className: 'red', textContent: 'Remove', ariaLabel: 'Remove extra photo ' + (i + 1), onclick: () => { t.gallery.splice(i, 1); touch(); draw(); } }))));
+    const put = (url, alt) => {
+      if (t.gallery.length >= 12) { status.textContent = 'A tour can have up to 12 extra photos.'; return false; }
+      if (url === t.image || t.gallery.some((g) => g.url === url)) { status.textContent = 'This tour already has that photo.'; return false; }
+      t.gallery.push({ url, alt }); touch(); draw(); return true;
+    };
+    const send = el('button', { type: 'button', textContent: 'Upload photos', onclick: () => file.click() });
+    file.onchange = async () => {
+      send.disabled = true; status.className = 'small';
+      try {
+        let n = 0;
+        for (const f of file.files) { status.textContent = `Uploading ${++n} of ${file.files.length}…`; if (t.gallery.length >= 12) break; put(await upload(f), ''); }
+        status.textContent = t.gallery.length >= 12 ? 'A tour can have up to 12 extra photos.' : 'Uploaded. Save your changes to show them.';
+      } catch (e) { status.className = 'small red'; status.textContent = e.message; } finally { send.disabled = false; file.value = ''; }
+    };
+    draw();
+    return el('div', { className: 'wide' }, el('h3', { textContent: 'More photos' }), el('p', { className: 'small', style: 'margin-bottom:10px', textContent: 'Shown on the tour\'s own page. If you add none, the website uses its photos of the stops, where it has any.' }), grid,
+      el('div', { className: 'row' }, send, el('button', { type: 'button', textContent: 'Choose from your photos', onclick: () => library('', (p) => { status.textContent = ''; put(p.url, p.alt); }) }), file), status);
   }
 
   // ---------- Tour options ----------
@@ -297,7 +327,7 @@ summary>.tags{grid-column:2;grid-row:auto}
       field('Each extra person $', t.extraPerson, set('extraPerson'), { type: 'number', min: 0, step: 'any' }), field('Largest group', t.maxGuests, set('maxGuests'), { type: 'number', min: 1 }),
       isTour && field('Duration (hours)', t.durationHours, set('durationHours'), { type: 'number', min: 0, step: 'any' }), isTour && field('Difficulty', t.level, set('level'), { maxLength: 40 }), preview,
       isTour && lines('Stops', t, 'stops'), isTour && lines('What to bring', t, 'bring'), isTour && lines('Start times', t, 'startTimes', { hint: '24-hour, one per line, like 08:00', area: 3 }),
-      photoField(t, refresh),
+      photoField(t, refresh), isTour && galleryField(t),
       el('div', { className: 'row wide' }, el('button', { type: 'button', textContent: 'Move up', disabled: i === 0, onclick: () => move(-1) }), el('button', { type: 'button', textContent: 'Move down', disabled: i === draft.tours.length - 1, onclick: () => move(1) }),
         el('button', { type: 'button', textContent: 'Duplicate', onclick: () => { const c = { ...copy(t), id: '', key: uid(), name: t.name + ' (copy)', active: false }; draft.tours.splice(i + 1, 0, c); open = new Set([c.key]); touch(); options(); } }),
         el('button', { type: 'button', className: 'red', textContent: 'Delete', disabled: draft.tours.length < 2, onclick: () => { if (confirm(`Delete "${t.name || 'this option'}"? It is removed from the website when you save. Existing bookings are kept.`)) { draft.tours.splice(i, 1); touch(); options(); } } })));
@@ -306,7 +336,7 @@ summary>.tags{grid-column:2;grid-row:auto}
   }
   const options = () => $('optionlist').replaceChildren(...draft.tours.map(option));
   const add = (type) => {
-    const t = { id: '', key: uid(), name: '', type, ...(type === 'transfer' && { ride: 'other' }), active: true, image: '', imageAlt: '', summary: '', stops: [], bring: [], level: '', durationHours: 0, prices: [{ guests: 2, total: '' }], extraPerson: 0, maxGuests: 10, sitePassIncluded: false, startTimes: type === 'tour' ? ['08:00'] : [], toConfirm: '' };
+    const t = { id: '', key: uid(), name: '', type, ...(type === 'transfer' && { ride: 'other' }), active: true, image: '', imageAlt: '', gallery: [], summary: '', stops: [], bring: [], level: '', durationHours: 0, prices: [{ guests: 2, total: '' }], extraPerson: 0, maxGuests: 10, sitePassIncluded: false, startTimes: type === 'tour' ? ['08:00'] : [], toConfirm: '' };
     draft.tours.unshift(t); open = new Set([t.key]); touch(); options(); $('optionlist').querySelector('input').focus();
   };
   $('addtour').onclick = () => add('tour');
@@ -432,7 +462,7 @@ summary>.tags{grid-column:2;grid-row:auto}
   $('filter').onchange = bookings;
 
   // ---------- Saving ----------
-  function reset() { data.settings.partners ||= []; draft = copy(data.settings); draft.tours.forEach((t) => { t.key = t.id; }); dirty = false; $('save').hidden = true; options(); settings(); partners(); report(); }
+  function reset() { data.settings.partners ||= []; draft = copy(data.settings); draft.tours.forEach((t) => { t.key = t.id; t.gallery ||= []; }); dirty = false; $('save').hidden = true; options(); settings(); partners(); report(); }
   $('undo').onclick = () => { if (confirm('Discard all unsaved changes?')) reset(); };
   $('savebtn').onclick = async () => {
     $('savebtn').disabled = true; say('Saving…');

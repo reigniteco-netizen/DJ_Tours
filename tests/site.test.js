@@ -97,3 +97,19 @@ test('photos can be uploaded, used, and deleted only when unused', async () => {
   assert.equal((await remove()).status, 200);
   assert.equal((await fetch(base + url)).status, 404);
 });
+
+test('a tour page shows its photos, and photos in use cannot be deleted', async () => {
+  const page = (await call('/tours/middleham-champagne-scotts-head')).body;
+  assert.match(page, /scotts-head-ridge\.jpg/); // photos of its stops, until the admin adds some
+  assert.match(page, /id="tourtotal">US\$320</);
+  const { settings } = (await call('/api/admin/data', 'GET', null, auth)).body;
+  const id = 'a'.repeat(20) + '.jpg';
+  const t = settings.tours.find((x) => x.id === 'middleham-champagne-scotts-head');
+  t.gallery = [{ url: '/photos/' + id, alt: 'Fern <path>' }, { url: 'javascript:alert(1)', alt: 'bad' }];
+  const saved = await call('/api/admin/settings', 'PUT', settings, auth);
+  assert.equal(saved.body.settings.tours.find((x) => x.id === t.id).gallery.length, 1);
+  const after = (await call('/tours/middleham-champagne-scotts-head')).body;
+  assert.match(after, /Fern &lt;path&gt;/);
+  assert.doesNotMatch(after, /scotts-head-ridge\.jpg/);
+  assert.equal((await call('/api/admin/photos/' + id, 'DELETE', null, auth)).status, 409);
+});

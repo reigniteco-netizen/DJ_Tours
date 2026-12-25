@@ -50,5 +50,17 @@
   {
     "url": "/images/van.jpg",
     "alt": "DG Tours minivan"
+  },
+  {
+    "url": "/images/lake-mist.webp",
+    "alt": "Mist over a mountain lake and rainforest in Dominica"
+  },
+  {
+    "url": "/images/lake-trail-hiker.webp",
+    "alt": "Hiker climbing a rainforest trail above a misty lake"
+  },
+  {
+    "url": "/images/kayaks-scotts-head.webp",
+    "alt": "Two kayakers paddling towards the rocky headland at Scotts Head"
   }
 ]

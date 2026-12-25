@@ -286,10 +286,70 @@ address{font-style:normal}
 .copy{max-width:none;margin:0;padding:18px 20px;text-align:center;background:#00000026;font-size:15px;color:#d5eacf}
 
 /* Tour page */
+.tourhero{padding:150px 0 64px}
+.tourhero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:64px;align-items:center}
+.tourhero.plain .wrap{grid-template-columns:minmax(0,1fr)}
+.tourhero h1{font-size:clamp(36px,4.3vw,60px);max-width:none;margin:0 0 20px}
+.tourhero p{max-width:44ch;margin:0}
+.back{display:inline-block;padding:8px 0;margin-bottom:12px;color:var(--lime);font-weight:600;text-underline-offset:5px}
+.glance{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.glance li{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;background:#ffffff1f;font-weight:600;font-size:16px}
+.glance .icon{width:20px;height:20px;color:var(--lime)}
+.shots{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.shots::before{content:"";position:absolute;inset:-3% 4% 5% -3%;border-radius:34px;background:#c8f4b8;opacity:.3;rotate:-4deg}
+.shots a{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:3/2;cursor:zoom-in}
+.shots .main{grid-column:1/-1;border-radius:26px;box-shadow:0 26px 60px #0a241480}
+.shots img{width:100%;height:100%;object-fit:cover;display:block}
+.shots:has(a:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.shots a:nth-child(2):last-child{grid-column:1/-1;aspect-ratio:3/1}
+.shots p{grid-column:1/-1;position:relative;font-size:16px}
+.tourbody{padding-top:clamp(48px,5vw,72px)}
 .detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:60px;align-items:start}
+.detail>div>h2:first-child{margin-top:0}
+.going{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.going.nomap{grid-template-columns:minmax(0,1fr)}
+.going ul{margin:0;padding:0;list-style:none}
+.going li{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);font-size:20px;font-weight:600}
+.going li:last-child{border-bottom:0}
+.going li .icon{color:var(--forest)}
+.going .mapbox{padding:26px 10px 12px;border-radius:120px 120px 26px 26px}
+.going .map{overflow:visible}
+.going .map text{font-size:27px;stroke-width:7px}
+.going .map .town text{font-size:20px}
+.going .pin text,.going .pin path{opacity:1}
+.going .pin circle{r:9px}
+.going .peak{display:none}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin:0}
+.know dt{font-weight:700;margin-bottom:2px}
+.know dd{margin:0;color:var(--mute)}
+.credit{margin-top:32px}
+.panel h3{margin:24px 0 8px;padding-top:20px;border-top:1px solid var(--line);font-size:17px}
+.panel .count{grid-template-columns:52px minmax(0,1fr) 52px}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:18px 0}
+.total output{font-size:42px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.total span{color:var(--mute)}
+.times{display:flex;gap:8px;margin:0;font-size:16px}
+.times .icon{flex:none;width:20px;color:var(--forest)}
+.ask{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:16px;border:1.5px solid var(--field);border-radius:999px;font-weight:600;text-decoration:none}
+.ask:hover{background:var(--mint);border-color:var(--forest)}
+.ask .icon{width:20px;color:var(--forest)}
+/* Price and button kept in reach on phones while the price panel is off screen */
+.bookbar{position:fixed;left:10px;right:10px;bottom:10px;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 10px 10px 22px;border-radius:999px;background:var(--black);color:#fff;box-shadow:0 14px 40px #0a241473}
+.bookbar[hidden]{display:none}
+.bookbar p{display:grid;margin:0;line-height:1.2}
+.bookbar b{font-size:21px;font-variant-numeric:tabular-nums}
+.bookbar span{font-size:14px;color:#d5eacf}
+.bookbar .btn{min-height:48px;background:var(--lime);color:var(--ink)}
+.viewer{width:min(1100px,100% - 24px);max-height:calc(100dvh - 24px);padding:14px;border:0;border-radius:26px;background:var(--black);color:#fff;overscroll-behavior:contain}
+.viewer::backdrop{background:#0a2414d9}
+.viewer img{display:block;width:100%;max-height:calc(100dvh - 190px);object-fit:contain;border-radius:16px}
+.viewer p{margin:12px 6px;font-size:16px}
+.viewer div{display:flex;gap:8px}
+.viewer button{min-height:46px;padding:0 20px;border:1.5px solid #ffffff80;border-radius:999px;background:none;color:#fff;font:600 16px var(--font);cursor:pointer}
+.viewer button:hover{background:#ffffff1f}
+.viewer [data-close]{margin-left:auto}
+.viewer :focus-visible{outline-color:var(--lime)}
 .lead{font-size:21px;line-height:1.55}
-.meta{display:flex;flex-wrap:wrap;gap:10px}
-.meta li{background:var(--mist);color:var(--deep);font-weight:600;font-size:15px;border-radius:999px;padding:5px 16px}
 .detail h2{font-size:28px;margin:38px 0 14px}
 .ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ticks li{display:flex;gap:10px;background:#fff;border-radius:16px;padding:13px 18px;font-weight:600}
@@ -376,6 +436,8 @@ nav a{padding:12px 0;font-size:17px;opacity:1;border-bottom:1px solid #ffffff1a}
 .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 30px}
 .duo,.detail,.booking form,.custom{grid-template-columns:minmax(0,1fr)}
 .panel{position:static}
+.tourhero{padding:116px 0 44px}
+.tourhero .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
 .kinds{padding-bottom:28px}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .faq{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -410,7 +472,11 @@ nav a{padding:12px 0;font-size:17px;opacity:1;border-bottom:1px solid #ffffff1a}
 .map text{font-size:22px}
 .map .peak text{font-size:16px}
 body{font-size:16.5px}
-.cards,.places,.faq,.calls,.foot,.ticks,.steps{grid-template-columns:minmax(0,1fr)}
+.cards,.places,.faq,.calls,.foot,.ticks,.steps,.going,.know{grid-template-columns:minmax(0,1fr)}
+.shots{gap:8px}
+.shots a{border-radius:12px}
+.shots .main{border-radius:20px}
+.viewer button{padding:0 14px}
 .kinds{gap:12px}
 .kinds>div{padding:18px}
 .stats{padding:26px 22px;gap:26px 16px}

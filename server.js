@@ -216,7 +216,7 @@ app.delete('/api/admin/photos/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
     if (!PHOTO.test(id)) return res.status(404).json({ error: 'Photo not found.' });
-    const user = loadConfig().tours.find((t) => t.image === '/photos/' + id);
+    const user = loadConfig().tours.find((t) => [t.image, ...(t.gallery || []).map((g) => g.url)].includes('/photos/' + id));
     if (user) return res.status(409).json({ error: `This photo is used by "${user.name}". Give that option another photo and save first.` });
     await store.photos.remove(id);
     res.json({ ok: true });
