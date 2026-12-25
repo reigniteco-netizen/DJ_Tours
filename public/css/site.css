@@ -82,11 +82,11 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:7px}
 .hero.low{min-height:420px;display:flex;align-items:flex-end;padding:150px 0 56px}
 .hero.low h1{max-width:22ch;margin:0}
 .hero.low p{margin:14px 0 0}
-/* Booking page: the photo ends above the text and fades to green, so the words never cover the kayaks */
-.hero.sea{min-height:530px;background:var(--deep);--photo:440px}
-.sea>img{height:var(--photo);object-position:50% 75%}
-.hero.sea::after{background:linear-gradient(180deg,#0f2e1bbf,#123a2233 150px,#123a2240 calc(var(--photo)*.7),var(--deep) var(--photo))}
-.sea p{color:#fff}
+/* Booking page: the text sits on the shaded left side, clear of the hiker in the middle */
+.hero.trail{min-height:530px;background:var(--deep)}
+.trail>img{object-position:50% 66%}
+.hero.trail::after{background:linear-gradient(180deg,#0f2e1bb3,#0f2e1b00 160px),linear-gradient(90deg,#0f2e1bd9,#0f2e1b80 34%,#0f2e1b1a 56%)}
+.trail p{color:#fff;max-width:34ch}
 
 /* Home: the giant two-line name around a tilted photo */
 .home{padding:128px 0 24px}
@@ -369,7 +369,10 @@ nav a{padding:12px 0;font-size:17px;opacity:1;border-bottom:1px solid #ffffff1a}
 .quick .row>p,.quick .row .btn{grid-column:auto}
 .hero.mid{padding:130px 0 140px}
 .hero.low{padding:130px 0 46px;min-height:340px}
-.hero.sea{min-height:500px;--photo:410px}
+.hero.trail{min-height:570px}
+.trail>img{object-position:50% 85%}
+.hero.trail::after{background:linear-gradient(180deg,#0f2e1bb3,#0f2e1b1a 150px,#0f2e1b1a 340px,#0f2e1be6 480px)}
+.trail p{max-width:none}
 .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 30px}
 .duo,.detail,.booking form,.custom{grid-template-columns:minmax(0,1fr)}
 .panel{position:static}
@@ -384,8 +387,9 @@ nav a{padding:12px 0;font-size:17px;opacity:1;border-bottom:1px solid #ffffff1a}
 .bar{width:calc(100% - 32px)}
 .wrap,.wide{width:calc(100% - 40px)}
 .home .wrap{width:calc(100% - 24px)}
-.hero.sea{min-height:450px;--photo:340px}
-.sea>img{object-position:34% 50%}
+.hero.trail{min-height:530px}
+.trail>img{height:440px;object-position:50% 100%}
+.hero.trail::after{background:linear-gradient(180deg,#0f2e1b99,#0f2e1b1a 150px,#0f2e1b1a 320px,var(--deep) 440px)}
 .hero.home{background:var(--deep)}
 .home>img{height:480px;object-position:28% 50%}
 .hero.home::after{background:linear-gradient(180deg,#0f2e1bb3,#123a2273 130px,#123a228c 300px,var(--deep) 480px)}
